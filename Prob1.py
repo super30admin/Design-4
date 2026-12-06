@@ -14,10 +14,6 @@
 #   num == next_element -> it's the very next value, so skip it now with advance()
 #   otherwise           -> record it in skip_dict (a count); advance() throws it away later
 #
-# Bugs to avoid:
-#   - "while not self.next_element" treats 0 as missing    -> use == None
-#   - not breaking on StopIteration -> the loop never ends  -> break
-#
 # Complexity:
 #   hasNext() O(1); next(), skip() O(1) amortized; SC O(s) for pending skips
 # ============================================================
