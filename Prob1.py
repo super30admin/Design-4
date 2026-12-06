@@ -1,37 +1,64 @@
+# ============================================================
+# SKIP ITERATOR
+# ============================================================
+# Key idea: LOOK AHEAD
+#   The input is an iterator: you can only move forward with next(it), with no
+#   indexing or len(). hasNext() must know whether a value that isn't skipped
+#   exists, so we always keep the next answer ready in self.next_element.
+#     hasNext() -> check whether next_element exists                   O(1)
+#     next()    -> return next_element, then advance() to find the next one
+#     advance() -> pull values, throwing away skipped ones, until one that isn't
+#                  skipped is found (or the iterator runs out)
+#
+# skip(num):
+#   num == next_element -> it's the very next value, so skip it now with advance()
+#   otherwise           -> record it in skip_dict (a count); advance() throws it away later
+#
+# Bugs to avoid:
+#   - "while not self.next_element" treats 0 as missing    -> use == None
+#   - not breaking on StopIteration -> the loop never ends  -> break
+#
+# Complexity:
+#   hasNext() O(1); next(), skip() O(1) amortized; SC O(s) for pending skips
+# ============================================================
+
 class SkipIterator:
     def __init__(self, iterator):
         self.iterator = iterator
-        self.skip_dict = {}
+        self.skip_dict = {}             # value -> how many upcoming copies to skip
+        self.next_element = None        # the next value to return (already found)
         self.advance()
 
-    def advance(self): # O(N)
+    def advance(self):                  # find the next value that isn't skipped
         self.next_element = None
-        while not self.next_element:
+        while self.next_element == None:
             try:
-                self.next_element = next(self.iterator)
-                if self.next_element in self.skip_dict:
-                    self.skip_dict[self.next_element] -= 1
-                    if self.skip_dict[self.next_element] == 0:
-                        del self.skip_dict[self.next_element]
-                    self.next_element = None
+                val = next(self.iterator)
             except StopIteration:
-                self.next_element = None
+                break                   # the iterator is done: next_element stays None
+            if val in self.skip_dict:   # waiting to be skipped: throw it away
+                self.skip_dict[val] -= 1
+                if self.skip_dict[val] == 0:
+                    del self.skip_dict[val]
+            else:
+                self.next_element = val
 
-    def hasNext(self): # O(1)
-        return self.next_element is not None
+    def hasNext(self):
+        return self.next_element != None
 
     def next(self):
         if not self.hasNext():
             raise StopIteration()
-        next_element = self.next_element
+        val = self.next_element
         self.advance()
-        return next_element
+        return val
 
     def skip(self, num):
-        if self.next_element == num:
+        if self.next_element == num:    # it's the very next value: skip it now
             self.advance()
-        else:
+        else:                           # it comes later: record it
             self.skip_dict[num] = self.skip_dict.get(num, 0) + 1
+
 
 # Example usage:
 nums = [2, 3, 5, 6, 5, 7, 5, -1, 5, 10]
@@ -39,10 +66,10 @@ it = SkipIterator(iter(nums))
 
 print(it.hasNext())  # True
 print(it.next())     # 2
-it.skip(5)
+it.skip(5)           # next_element is 3, so record {5: 1} for later
+print(it.next())     # 3   (already found and waiting; the first 5 gets skipped by the advance after this)
 print(it.next())     # 6
-print(it.next())     # 7
-print(it.next())     # -1
+print(it.next())     # 5   (only ONE 5 was skipped, so this one comes through)
 print(it.hasNext())  # True
-print(it.next())     # 10
-print(it.hasNext())  # False
+print(it.next())     # 7
+print(it.hasNext())  # True (-1, 5, 10 are still left)
