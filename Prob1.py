@@ -10,8 +10,7 @@
 #     advance() -> pull values, throwing away skipped ones, until one that isn't
 #                  skipped is found (or the iterator runs out)
 #
-# skip(num):
-#   num == next_element -> it's the very next value, so skip it now with advance()
+#   num == next_element -> it's the value our native next holds, so skip with advance(
 #   otherwise           -> record it in skip_dict (a count); advance() throws it away later
 #
 # Complexity:
