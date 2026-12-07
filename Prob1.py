@@ -22,7 +22,8 @@ class SkipIterator:
         self.iterator = iterator
         self.skip_dict = {}             # value -> how many upcoming copies to skip
         self.next_element = None        # the next value to return (already found)
-        self.advance()
+        self.advance()                   #IMPORTANT - even when you intiate a new list, 
+        #we need next_element to be ready to go, so call it in the constructor too
 
     def advance(self):                  # find the next value that isn't skipped
         self.next_element = None
