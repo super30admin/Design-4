@@ -10,7 +10,7 @@
 #     advance() -> pull values, throwing away skipped ones, until one that isn't
 #                  skipped is found (or the iterator runs out)
 #
-#   num == next_element -> it's the value our native next holds, so skip with advance(
+#   num == next_element -> it's the value our native next holds, so skip with advance
 #   otherwise           -> record it in skip_dict (a count); advance() throws it away later
 #
 # Complexity:
@@ -49,7 +49,7 @@ class SkipIterator:
         return val
 
     def skip(self, num):
-        if self.next_element == num:    # out native next is pointing to current num
+        if self.next_element == num:    # our native next is pointing to current num and it needs to be skipped dont add to map just call advance
             self.advance()
         else:                           # it comes later: record it
             self.skip_dict[num] = self.skip_dict.get(num, 0) + 1
