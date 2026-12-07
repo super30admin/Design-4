@@ -50,7 +50,7 @@ class SkipIterator:
         return val
 
     def skip(self, num):
-        if self.next_element == num:    # it's the very next value: skip it now
+        if self.next_element == num:    # out native next is pointing to current num
             self.advance()
         else:                           # it comes later: record it
             self.skip_dict[num] = self.skip_dict.get(num, 0) + 1
